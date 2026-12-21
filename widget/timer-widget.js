@@ -9,6 +9,9 @@
     if (!api) return;
 
     const TICK_MS = 1000;
+    // Janela acabada de abrir pode receber um snapshot vazio em cache antes
+    // do publish otimista do play; dá uma margem curta antes de fechar.
+    const EMPTY_INITIAL_CLOSE_DELAY_MS = 1500;
 
     const LABELS = {
         en: {
@@ -42,6 +45,8 @@
 
     let widgets = [];
     let expanded = true;
+    let hasSeenWidgets = false;
+    let initialCloseTimer = null;
     // Discipline o display perante clock skew (servidor à frente): o relógio
     // derivado do startedAt do servidor nunca fica negativo; o anchor local
     // garante que o cronómetro avança mesmo assim (igual ao useTaskTimer web).
@@ -262,12 +267,28 @@
             ? raw.filter((item) => item && item.task && typeof item.task.id === "string")
             : [];
         syncAnchors();
-        // Estado vazio já é autoritativo (a janela principal só o publica
-        // depois do refresh): fecha de imediato, sem timeout de espera.
+        // Estado vazio já é autoritativo quando o widget já mostrou timers:
+        // fecha de imediato, sem timeout de espera. Numa janela nova, pode ser
+        // só o snapshot antigo em cache antes do publish do play — espera um
+        // pouco antes de fechar.
         if (widgets.length === 0) {
-            api.closeTimerWidget();
+            if (hasSeenWidgets) {
+                api.closeTimerWidget();
+                return;
+            }
+            if (!initialCloseTimer) {
+                initialCloseTimer = setTimeout(() => {
+                    initialCloseTimer = null;
+                    api.closeTimerWidget();
+                }, EMPTY_INITIAL_CLOSE_DELAY_MS);
+            }
             return;
         }
+        if (initialCloseTimer) {
+            clearTimeout(initialCloseTimer);
+            initialCloseTimer = null;
+        }
+        hasSeenWidgets = true;
         render();
         tick();
     }
