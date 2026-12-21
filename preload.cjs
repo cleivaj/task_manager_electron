@@ -14,8 +14,7 @@ contextBridge.exposeInMainWorld("desktop", {
     // Copia texto al portapapeles vía main process (navigator.clipboard no es
     // fiable en Electron). No-op-safe: si el main no responde, no rompe.
     copyText: (text) => ipcRenderer.send("clipboard:write", text),
-    // Ventana flotante del cronómetro (siempre encima). El estado se sincroniza
-    // por BroadcastChannel, no por aquí: esto solo abre/cierra/arrastra.
+    // Ventana flotante del cronómetro (siempre encima).
     openTimerWidget: () => ipcRenderer.send("timer-widget:open"),
     closeTimerWidget: () => ipcRenderer.send("timer-widget:close"),
     setTimerWidgetExpanded: (expanded) => ipcRenderer.send("timer-widget:expand", expanded),
@@ -28,6 +27,29 @@ contextBridge.exposeInMainWorld("desktop", {
         const handler = (_e, payload) => cb(payload);
         ipcRenderer.on("deep-link", handler);
         return () => ipcRenderer.removeListener("deep-link", handler);
+    },
+    // --- Puente de estado de los timers (ventana principal ↔ main ↔ widget) ---
+    // El main process cachea el último snapshot; así el widget no depende de
+    // que la ventana principal esté despierta/cargada para recibir el estado.
+    publishTimerState: (widgets) => ipcRenderer.send("timer:state:publish", widgets),
+    requestTimerState: () => ipcRenderer.send("timer:state:request"),
+    sendTimerAction: (msg) => ipcRenderer.send("timer:action", msg),
+    onTimerState: (cb) => {
+        const handler = (_e, widgets) => cb(widgets);
+        ipcRenderer.on("timer:state", handler);
+        return () => ipcRenderer.removeListener("timer:state", handler);
+    },
+    onTimerAction: (cb) => {
+        const handler = (_e, msg) => cb(msg);
+        ipcRenderer.on("timer:action", handler);
+        return () => ipcRenderer.removeListener("timer:action", handler);
+    },
+    // El main avisa cuando la ventana del widget se cierra (para reabrirla si
+    // todavía hay timers corriendo).
+    onTimerWidgetClosed: (cb) => {
+        const handler = () => cb();
+        ipcRenderer.on("timer-widget:closed", handler);
+        return () => ipcRenderer.removeListener("timer-widget:closed", handler);
     },
 });
 
@@ -208,8 +230,10 @@ function injectShim() {
     script.remove();
 }
 
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", injectShim, { once: true });
-} else {
-    injectShim();
+if (location.protocol !== "file:") {
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", injectShim, { once: true });
+    } else {
+        injectShim();
+    }
 }

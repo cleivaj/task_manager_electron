@@ -1,6 +1,6 @@
 {
   "name": "omni-desktop",
-  "version": "0.1.35",
+  "version": "0.1.36",
   "description": "Omni desktop shell (PoC): thin Electron wrapper around the web app with native notifications, tray and auto-launch.",
   "private": true,
   "author": {
@@ -47,6 +47,7 @@
       "preload.cjs",
       "updater.cjs",
       "lib/**/*.cjs",
+      "widget/**/*",
       "build/icon.png",
       "build/tray.png"
     ],

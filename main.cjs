@@ -96,9 +96,21 @@ if (!gotLock) {
                 if (config.isAppUrl(url)) windowManager.navigateMainWindow(url);
             },
         });
-        registerIpc({ onNotify: notifications.showNativeNotification, timerWidget });
+        registerIpc({
+            onNotify: notifications.showNativeNotification,
+            timerWidget,
+            getMainWebContents: windowManager.getMainWebContents,
+            getWidgetWebContents: timerWidget.getWidgetWebContents,
+        });
 
         windowManager.createMainWindow();
+
+        // El widget avisa al cerrarse: si todavía hay timers corriendo, la
+        // ventana principal lo reabre (no puede quedarse huérfano).
+        timerWidget.setOnClosed(() => {
+            const mainContents = windowManager.getMainWebContents();
+            if (mainContents) mainContents.send("timer-widget:closed");
+        });
 
         // La ventana ya está en pantalla; el tray espera a la barra (Linux) y
         // recibe por inyección todo lo que no es asunto suyo.

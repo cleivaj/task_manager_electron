@@ -1,0 +1,223 @@
+:root {
+  color-scheme: dark;
+
+  /* Tokens Omni (espelho de front/src/app/globals.css) */
+  --background: #151419;
+  --surface: #1b1b1e;
+  --surface-2: #212124;
+  --foreground: #fbfbfb;
+  --muted: #8c8c8e;
+  --subtle: #555558;
+  --border: #303033;
+  --hover: rgb(255 255 255 / 0.043);
+  --accent-ink: #7ee8d6;
+  --secondary-soft: #2e2e31;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+}
+
+.wrap {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.wrap.compact-wrap {
+  -webkit-app-region: drag;
+}
+
+.panel-wrap {
+  height: 100%;
+  width: 100%;
+}
+
+.panel {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.35), 0 8px 10px -6px rgb(0 0 0 / 0.35);
+}
+
+.list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.card {
+  padding: 12px 16px;
+}
+
+.card + .card {
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.card.drag {
+  -webkit-app-region: drag;
+  cursor: move;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.info {
+  min-width: 0;
+  flex: 1;
+}
+
+.title-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.title-btn:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  margin: 2px 0 0;
+  color: var(--subtle);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  -webkit-app-region: no-drag;
+}
+
+.icon-btn:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.icon-btn svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.time {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.time.running {
+  color: var(--accent-ink);
+}
+
+/* --- Modo compacto (pílula) --- */
+.compact {
+  display: flex;
+  height: 100%;
+  width: fit-content;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.35), 0 8px 10px -6px rgb(0 0 0 / 0.35);
+  cursor: move;
+  -webkit-app-region: drag;
+}
+
+.compact-time {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.compact-time .value {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.compact-time .value.running {
+  color: var(--accent-ink);
+}
+
+.badge {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--secondary-soft);
+  padding: 0 6px;
+  color: var(--foreground);
+  font-size: 10.5px;
+  line-height: 1.2;
+  font-weight: 700;
+}
